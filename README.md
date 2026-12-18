@@ -49,7 +49,8 @@ Running cost: **₹0** (free-tier LLM, everything else open source and local).
 ## Project structure
 
 ```
-app.py                  # navigation
+app.py                  # navigation + loads starter documents
+knowledge/              # starter documents and manifest (type, date)
 views/                  # Dashboard, Assistant, Upload, Briefs, Knowledge Base
 src/config.py           # all settings (model, retrieval size, display)
 src/document_loader.py  # reads PPTX / PDF / DOCX into labelled chunks
@@ -59,6 +60,7 @@ src/prompts.py          # grounding and lender-analysis rules
 src/llm.py              # LLM calls, error handling, rate-limit fallback
 src/brief_generator.py  # research briefs + Word export
 src/stats.py            # dashboard counters
+src/seed.py             # indexes knowledge/ on start-up
 ingest.py               # add a document from the command line
 ```
 
@@ -74,7 +76,16 @@ cp .env.example .env               # then add your free Groq key from console.gr
 streamlit run app.py
 ```
 
-Then upload documents on the **Document Upload** page.
+On start-up the app automatically indexes the starter documents in `knowledge/` (listed with their type and date in `knowledge/manifest.json`). Add more on the **Document Upload** page.
+
+## Deploy (Streamlit Community Cloud, free)
+
+1. Sign in at share.streamlit.io with GitHub and choose **Create app**.
+2. Repository: this repo · Branch: `bess` · Main file: `app.py`.
+3. **Advanced settings:** Python **3.13**, and under **Secrets** add `GROQ_API_KEY = "your_key"`.
+4. Deploy. The first start takes a few minutes while the starter documents are indexed.
+
+Note: hosted storage is temporary, so documents uploaded through the app are cleared when the app restarts. Starter documents in `knowledge/` reload automatically.
 
 ## Limitations
 

@@ -9,8 +9,6 @@ Free-tier protection: if the main model hits its per-minute limit, we
 automatically retry once with the fallback model (which has its own limit).
 """
 
-import os
-
 from openai import (APIConnectionError, AuthenticationError, NotFoundError,
                     OpenAI, RateLimitError)
 
@@ -24,11 +22,12 @@ class LLMError(Exception):
 def _client():
     settings = config.PROVIDERS[config.LLM_PROVIDER]
     key_env = settings["api_key_env"]
-    api_key = os.getenv(key_env) if key_env else "ollama"
+    api_key = config.get_secret(key_env) if key_env else "ollama"
     if not api_key:
         raise LLMError(
-            f"No API key found. Open the .env file and add a line like:\n"
-            f"{key_env}=your_key_here\nThen restart the app."
+            f"No API key found. Locally: add {key_env}=your_key_here to the .env file. "
+            f"Hosted on Streamlit Cloud: add {key_env} = \"your_key_here\" under "
+            f"App settings → Secrets. Then restart the app."
         )
     return OpenAI(base_url=settings["base_url"], api_key=api_key), settings
 

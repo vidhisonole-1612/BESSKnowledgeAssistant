@@ -23,9 +23,24 @@ UPLOAD_DIR = DATA_DIR / "uploads"        # original documents live here
 CHROMA_DIR = DATA_DIR / "chroma_db"      # the searchable knowledge base
 BRIEFS_DIR = DATA_DIR / "briefs"         # saved research briefs
 STATS_FILE = DATA_DIR / "app_stats.json" # dashboard counters
+KNOWLEDGE_DIR = BASE_DIR / "knowledge"  # starter documents shipped with the app
 
 for folder in (UPLOAD_DIR, CHROMA_DIR, BRIEFS_DIR):
     folder.mkdir(parents=True, exist_ok=True)
+
+
+
+def get_secret(name: str):
+    """Read a secret from the .env file (local) or Streamlit Cloud's Secrets (hosted)."""
+    value = os.getenv(name)
+    if value:
+        return value
+    try:
+        import streamlit as st
+        return st.secrets.get(name)
+    except Exception:
+        return None
+
 
 # ---------------------------------------------------------------------------
 # AI model (LLM) settings

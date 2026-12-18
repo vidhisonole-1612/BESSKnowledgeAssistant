@@ -10,7 +10,19 @@ file inside the views/ folder.
 
 import streamlit as st
 
+from src import seed
+
 st.set_page_config(page_title="BESS Intelligence Assistant", page_icon="🔋", layout="wide")
+
+
+@st.cache_resource(show_spinner="Loading the knowledge base (the first start takes about a minute)...")
+def load_starter_documents():
+    """Index the documents in knowledge/ once per app start (needed on hosted servers,
+    which start with an empty knowledge base)."""
+    return seed.load_seed_documents()
+
+
+load_starter_documents()
 
 pages = [
     st.Page("views/dashboard.py", title="Dashboard", icon="📊", default=True),
